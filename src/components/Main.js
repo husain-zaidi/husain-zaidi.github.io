@@ -7,19 +7,20 @@ import { withPrefix } from "gatsby"
 class Main extends React.Component {
   constructor(props) {
     super(props)
-    this.state = { performanceReviewOpen: false }
+    this.state = { activeGame: null }
   }
 
   componentDidUpdate(previousProps) {
-    if (previousProps.article !== this.props.article && this.props.article !== 'games' && this.state.performanceReviewOpen) {
-      this.setState({ performanceReviewOpen: false })
+    if (previousProps.article !== this.props.article && this.props.article !== 'games' && this.state.activeGame) {
+      this.setState({ activeGame: null })
     }
   }
 
   render() {
     const splatUrl = withPrefix('/splats/gs_PC_gaming.compressed.ply')
     const viewerUrl = `${withPrefix('/splat-viewer/')}${`?url=${encodeURIComponent(splatUrl)}`}`
-    const unityPlayUrl = 'https://play.unity.com/api/v1/games/game/08fe9e93-6329-4076-87f0-7796766975b2/build/latest/frame'
+    const performanceReviewPlayUrl = 'https://play.unity.com/api/v1/games/game/08fe9e93-6329-4076-87f0-7796766975b2/build/latest/frame'
+    const mainHoonNaPlayUrl = 'https://play.unity.com/api/v1/games/game/91d14eb1-d06a-4fbe-be26-9b0aca560261/build/latest/frame'
     
     let close = (
       <button
@@ -199,9 +200,29 @@ class Main extends React.Component {
             <button
               type="button"
               className="game-card"
-              aria-expanded={this.state.performanceReviewOpen}
+              aria-expanded={this.state.activeGame === 'main-hoon-na'}
+              aria-controls="main-hoon-na-player"
+              onClick={() => this.setState({ activeGame: this.state.activeGame === 'main-hoon-na' ? null : 'main-hoon-na' })}
+            >
+              <img
+                src="https://play.unity.com/api/v1/files/file/86590201-651d-4b17-b56c-8654f201f1fd/content"
+                alt="Main Hoon Na: A Fan Game game thumbnail"
+              />
+              <span className="game-card-copy">
+                <span className="game-card-title">Main Hoon Na: A Fan Game</span>
+                <span className="game-card-description">A PS2-style fan game set at St. Paul's: rescue a classmate on the roof and join the courtyard dance.</span>
+                <span className="game-card-link">
+                  {this.state.activeGame === 'main-hoon-na' ? 'Close embedded game' : 'Play here'}
+                  <span aria-hidden="true"> {this.state.activeGame === 'main-hoon-na' ? '\u2212' : '\u25B6'}</span>
+                </span>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="game-card"
+              aria-expanded={this.state.activeGame === 'performance-review'}
               aria-controls="performance-review-player"
-              onClick={() => this.setState({ performanceReviewOpen: !this.state.performanceReviewOpen })}
+              onClick={() => this.setState({ activeGame: this.state.activeGame === 'performance-review' ? null : 'performance-review' })}
             >
               <img
                 src="https://play.unity.com/api/v1/files/file/becdbb90-f4f3-4c8e-b031-2529fbe217c6/content"
@@ -211,13 +232,41 @@ class Main extends React.Component {
                 <span className="game-card-title">Performance Review</span>
                 <span className="game-card-description">A regular performance review becomes a challenge in the arena.</span>
                 <span className="game-card-link">
-                  {this.state.performanceReviewOpen ? 'Close embedded game' : 'Play here'}
-                  <span aria-hidden="true"> {this.state.performanceReviewOpen ? '\u2212' : '\u25B6'}</span>
+                  {this.state.activeGame === 'performance-review' ? 'Close embedded game' : 'Play here'}
+                  <span aria-hidden="true"> {this.state.activeGame === 'performance-review' ? '\u2212' : '\u25B6'}</span>
                 </span>
               </span>
             </button>
           </div>
-          {this.state.performanceReviewOpen && (
+          {this.state.activeGame === 'main-hoon-na' && (
+            <section id="main-hoon-na-player" className="game-player" aria-label="Main Hoon Na: A Fan Game game player">
+              <div className="game-player-heading">
+                <div>
+                  <h3>Main Hoon Na: A Fan Game</h3>
+                  <p>WASD move, mouse look, Shift sprint, Space jump, E interact. Click inside the game to capture the mouse. Press Escape to release it.</p>
+                </div>
+                <a
+                  className="game-player-external"
+                  href="https://play.unity.com/en/games/91d14eb1-d06a-4fbe-be26-9b0aca560261/main-hoon-na-a-fan-game"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open on Unity <span aria-hidden="true">&#8599;</span>
+                </a>
+              </div>
+              <div className="game-frame">
+                <iframe
+                  src={mainHoonNaPlayUrl}
+                  title="Main Hoon Na: A Fan Game Unity WebGL game"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; gamepad; pointer-lock https://play.unity.com https://play-prod.struckd.com"
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              </div>
+            </section>
+          )}
+          {this.state.activeGame === 'performance-review' && (
             <section id="performance-review-player" className="game-player" aria-label="Performance Review game player">
               <div className="game-player-heading">
                 <div>
@@ -235,7 +284,7 @@ class Main extends React.Component {
               </div>
               <div className="game-frame">
                 <iframe
-                  src={unityPlayUrl}
+                  src={performanceReviewPlayUrl}
                   title="Performance Review Unity WebGL game"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; gamepad; pointer-lock https://play.unity.com https://play-prod.struckd.com"
                   allowFullScreen
