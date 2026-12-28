@@ -10,9 +10,9 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
     - name: Use Node.js '24.x'
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v5
       with:
         node-version: '24.x'
         cache: 'npm'
@@ -21,7 +21,7 @@ jobs:
       run: npm ci
 
     - name: Install Playwright browsers
-      run: npx playwright install
+      run: npx playwright install --with-deps chromium
 
     - name: Build site
       run: npm run build
