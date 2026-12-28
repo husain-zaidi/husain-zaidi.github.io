@@ -8,7 +8,11 @@ permissions:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is now Ubuntu 26.04, which Playwright 1.60.0
+    # does not support ("Playwright does not support chromium on
+    # ubuntu26.04-x64"). Upgrade Playwright to >=1.61.0 before
+    # switching back to ubuntu-latest.
+    runs-on: ubuntu-24.04
     steps:
     - uses: actions/checkout@v5
     - name: Use Node.js '24.x'
